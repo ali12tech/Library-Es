@@ -1,20 +1,23 @@
 {
-  "name": "إدارة المكتبة",
+  "name": "إدارة المكتبة - نظام المبيعات",
   "short_name": "إدارة المكتبة",
   "start_url": "/Library-Es/",
+  "scope": "/Library-Es/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "icon.jpg",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpg"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "icon.jpg",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpg"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
