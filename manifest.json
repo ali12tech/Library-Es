@@ -1,20 +1,20 @@
 {
-  "name": "نظام المبيعات والمخزون",
-  "short_name": "المبيعات",
+  "name": "إدارة المكتبة",
+  "short_name": "إدارة المكتبة",
   "start_url": "/Library-Es/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon.jpg",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/jpg"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpg"
     }
   ]
 }
