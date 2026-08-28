@@ -568,6 +568,14 @@ function showInvoiceDetails(inv) {
     if (modalEl) modalEl.classList.remove('hidden');
 }
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then((reg) => console.log('Service Worker registered successfully', reg))
+      .catch((err) => console.log('Service Worker registration failed', err));
+  });
+}
+
 function closeInvoiceModal() {
     const modalEl = document.getElementById('invoiceDetailModal');
     if (modalEl) modalEl.classList.add('hidden');
