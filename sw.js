@@ -1,5 +1,5 @@
 // اسم التخزين المؤقت لتحديثات التطبيق
-const CACHE_NAME = 'library-cache-v1';
+const CACHE_NAME = 'library-cache-v2';
 
 // الملفات التي ترغب في حفظها لتعمل بسرعة
 const assetsToCache = [
