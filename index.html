@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة </title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Cairo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- نافذة تسجيل الدخول البسيطة -->
+    <div id="authOverlay" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-8 border border-slate-100 dark:border-slate-700 text-center animate-fade-in">
+            <div class="w-16 h-16 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-2">تسجيل الدخول للنظام</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">يرجى إدخال كلمة المرور للمتابعة</p>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-4 text-right">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">كلمة المرور</label>
+                    <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور..." 
+                        class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    <p id="loginError" class="text-red-500 text-xs mt-1.5 hidden">كلمة المرور غير صحيحة، يرجى المحاولة مجدداً.</p>
+                </div>
+                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-blue-500/20 text-sm">
+                    دخول للنظام
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- رأس الصفحة (Header) -->
+    <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 sm:gap-3 overflow-hidden">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30 text-lg sm:text-xl font-black shrink-0">
+                    <i class="fa-solid fa-cash-register"></i>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-sm sm:text-xl font-black text-slate-900 dark:text-white truncate">نظام المبيعات والمخزون</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-semibold truncate" id="statDayDate">جاري تحميل التاريخ...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- زر تبديل الوضع الداكن -->
+                <button onclick="toggleDarkMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all text-xs font-bold">
+                    <i id="themeIcon" class="fa-solid fa-moon text-amber-500"></i>
+                    <span id="themeText" class="hidden sm:inline">الوضع الداكن</span>
+                </button>
+                <!-- زر تسجيل الخروج -->
+                <button onclick="logout()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 transition-all text-xs font-bold" title="تسجيل الخروج">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span class="hidden sm:inline">خروج</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- محتوى الصفحة الرئيسي -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
+
+        <!-- شريط الإحصائيات العلوي -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] sm:text-xs font-bold text-slate-400 mb-1">إجمالي المنتجات</p>
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white" id="statTotalProducts">0</h3>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base sm:text-lg shrink-0">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between">
+                <div class="overflow-hidden">
+                    <p class="text-[11px] sm:text-xs font-bold text-slate-400 mb-1 truncate">إجمالي المبيعات</p>
+                    <h3 class="text-lg sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono truncate" id="statTotalSalesRevenue">0 ل.س</h3>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base sm:text-lg shrink-0">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] sm:text-xs font-bold text-slate-400 mb-1">عدد الفواتير</p>
+                    <h3 class="text-xl sm:text-2xl font-black text-slate-800 dark:text-white" id="statTotalInvoices">0</h3>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center text-base sm:text-lg shrink-0">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between">
+                <div class="overflow-hidden">
+                    <p class="text-[11px] sm:text-xs font-bold text-slate-400 mb-1">الساعة الحالية</p>
+                    <h3 class="text-base sm:text-xl font-black text-slate-800 dark:text-white font-mono truncate" id="statClock">00:00:00</h3>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base sm:text-lg shrink-0">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار التبويب بين (المنتجات) و (المبيعات) وإجراءات POS -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between bg-white dark:bg-slate-800 p-2.5 sm:p-2 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm gap-3">
+            <div class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0">
+                <button onclick="switchTab('products')" id="tabProductsBtn" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm shrink-0">
+                    <i class="fa-solid fa-box ml-1.5"></i> إدارة المنتجات
+                </button>
+                <button onclick="switchTab('sales')" id="tabSalesBtn" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white shrink-0">
+                    <i class="fa-solid fa-receipt ml-1.5"></i> سجل المبيعات والفواتير
+                </button>
+            </div>
+
+            <!-- أزرار الإجراءات السريعة -->
+            <div class="grid grid-cols-2 sm:flex items-center gap-2">
+                <button onclick="openPosModal()" class="px-3 sm:px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/25">
+                    <i class="fa-solid fa-cash-register"></i>
+                    <span>نقطة البيع (POS)</span>
+                </button>
+                <button onclick="openModal()" class="px-3 sm:px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-blue-500/25">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>منتج جديد</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- قسم المنتجات -->
+        <div id="productsView" class="space-y-4">
+            <!-- شريط البحث والفلترة -->
+            <div class="bg-white dark:bg-slate-800 p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <div class="relative w-full sm:w-80">
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400"><i class="fa-solid fa-search"></i></span>
+                    <input type="text" id="searchInput" oninput="handleSearchAndSort()" placeholder="البحث باسم المنتج أو الكود..." 
+                        class="w-full pr-10 pl-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <select id="sortSelect" onchange="handleSearchAndSort()" class="w-full sm:w-auto px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="default">ترتيب حسب الافتراضي</option>
+                        <option value="az">الاسم (أ - ي)</option>
+                        <option value="za">الاسم (ي - أ)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- جدول المنتجات -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-3 sm:p-4">الكود</th>
+                                <th class="p-3 sm:p-4 hidden md:table-cell">الصورة</th>
+                                <th class="p-3 sm:p-4">اسم المنتج</th>
+                                <th class="p-3 sm:p-4">سعر الجملة</th>
+                                <th class="p-3 sm:p-4">سعر المبيع</th>
+                                <th class="p-3 sm:p-4 text-center">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                            <!-- يتم تعبئتها ديناميكياً عبر JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم سجل المبيعات والفواتير -->
+        <div id="salesView" class="space-y-4 hidden">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                    <h3 class="font-bold text-sm text-slate-800 dark:text-white"><i class="fa-solid fa-receipt ml-2 text-blue-500"></i>سجل فواتير المبيعات الصادرة</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-3 sm:p-4">رقم الفاتورة</th>
+                                <th class="p-3 sm:p-4">التاريخ والوقت</th>
+                                <th class="p-3 sm:p-4">عدد المواد</th>
+                                <th class="p-3 sm:p-4">الإجمالي</th>
+                                <th class="p-3 sm:p-4 text-center">عرض الفاتورة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                            <!-- يتم تعبئتها ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- نافذة إضافة / تعديل منتج (Modal) -->
+    <div id="productModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-700 max-h-[90vh] flex flex-col">
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-700/40 shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm font-bold">
+                        <i id="modalHeaderIcon" class="fa-solid fa-box-open"></i>
+                    </div>
+                    <h3 id="modalTitle" class="font-bold text-sm text-slate-800 dark:text-white">إضافة منتج جديد</h3>
+                </div>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-300 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="productForm" onsubmit="saveProduct(event)" class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                <input type="hidden" id="productId">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">اسم المنتج</label>
+                    <input type="text" id="productName" required placeholder="أدخل اسم المنتج..." 
+                        class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">سعر الجملة (ل.س)</label>
+                        <input type="number" step="any" id="wholesalePrice" required placeholder="0.00" 
+                            class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">سعر المبيع/التجزئة (ل.س)</label>
+                        <input type="number" step="any" id="retailPrice" required placeholder="0.00" 
+                            class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">صورة المنتج</label>
+                    <input type="file" id="productImageInput" accept="image/*" 
+                        class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                </div>
+
+                <div id="imagePreviewContainer" class="hidden flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <img id="imagePreview" class="w-12 h-12 object-cover rounded-lg border border-slate-200 dark:border-slate-700">
+                    <span class="text-xs text-slate-500">معاينة الصورة المرفقة</span>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
+                    <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition-colors">إلغاء</button>
+                    <button type="submit" id="saveProductBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-lg shadow-blue-500/20">حفظ المنتج</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة نقطة البيع (POS Modal) -->
+    <div id="posModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 hidden">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden border border-slate-200 dark:border-slate-700 flex flex-col max-h-[92vh]">
+            <div class="p-3 sm:p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-700/40 shrink-0">
+                <div class="flex items-center gap-2">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-cash-register"></i>
+                    </div>
+                    <h3 class="font-bold text-xs sm:text-base text-slate-800 dark:text-white">نقطة البيع السريعة (POS)</h3>
+                </div>
+                <button onclick="closePosModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-300 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-3 sm:p-6 flex-1 overflow-y-auto space-y-4">
+                <!-- اختيار المنتج وإضافته للسلة -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="posProductSelect" class="flex-1 px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">-- اختر من قائمة المنتجات --</option>
+                    </select>
+                    <button onclick="addItemToPosCart()" class="px-5 py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>إضافة</span>
+                    </button>
+                </div>
+
+                <!-- جدول عناصر السلة -->
+                <div class="border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200 dark:border-slate-700">
+                                <tr>
+                                    <th class="p-3">اسم المادة</th>
+                                    <th class="p-3">السعر الإفرادي</th>
+                                    <th class="p-3 text-center">الكمية</th>
+                                    <th class="p-3">المجموع</th>
+                                    <th class="p-3 text-center">حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="posCartBody" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                                <!-- مواد السلة -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3 sm:p-5 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/40 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
+                <div>
+                    <span class="text-[11px] sm:text-xs text-slate-400 block">الإجمالي الكلي للفاتورة:</span>
+                    <span id="posGrandTotal" class="text-base sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">0.00 ل.س</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="closePosModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold">إلغاء</button>
+                    <button onclick="checkoutPosInvoice()" class="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-500/20">إتمام وإصدار الفاتورة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة عرض تفاصيل الفاتورة الصادرة (Modal) -->
+    <div id="invoiceDetailModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 hidden">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200 dark:border-slate-700 flex flex-col max-h-[90vh]">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-700/40 shrink-0">
+                <h3 class="font-bold text-sm text-slate-800 dark:text-white"><i class="fa-solid fa-file-invoice ml-2 text-blue-500"></i>تفاصيل الفاتورة</h3>
+                <button onclick="closeInvoiceModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-300 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-4 sm:p-5 flex-1 overflow-y-auto space-y-4 text-xs">
+                <div class="flex justify-between border-b pb-3 dark:border-slate-700">
+                    <div>
+                        <span class="text-slate-400 block">رقم الفاتورة:</span>
+                        <span id="invModalId" class="font-mono font-bold text-blue-600 dark:text-blue-400">---</span>
+                    </div>
+                    <div class="text-left">
+                        <span class="text-slate-400 block">التاريخ:</span>
+                        <span id="invModalDate" class="text-slate-600 dark:text-slate-300">---</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right min-w-[280px]">
+                        <thead>
+                            <tr class="border-b dark:border-slate-700 text-slate-400">
+                                <th class="py-2">المادة</th>
+                                <th class="py-2">الكمية</th>
+                                <th class="py-2">السعر</th>
+                                <th class="py-2">المجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invModalItemsBody" class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                            <!-- تفاصيل المواد -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/40 flex items-center justify-between shrink-0">
+                <span class="font-bold text-slate-600 dark:text-slate-300">الإجمالي النهائي:</span>
+                <span id="invModalTotal" class="text-base font-black text-emerald-600 dark:text-emerald-400 font-mono">0.00 ل.س</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK Scripts (Compat Mode) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script>
+        // إعدادات Firebase الخاصة بك
+        const firebaseConfig = {
+            apiKey: "AIzaSyAB3McRIJAK-PxhSe7tI4Q3Ss-pPW80tCE",
+            authDomain: "library-system-2aa08.firebaseapp.com",
+            projectId: "library-system-2aa08",
+            storageBucket: "library-system-2aa08.firebasestorage.app",
+            messagingSenderId: "455262708752",
+            appId: "1:455262708752:web:2a78cbf7b154a33fc21695",
+            measurementId: "G-7W1KXJLP8H"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+    </script>
+
+    <!-- ملف الجافاسكريبت الخارجي -->
+    <script src="script.js"></script>
+</body>
+</html>
